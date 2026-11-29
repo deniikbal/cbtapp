@@ -74,15 +74,15 @@ export function BelumMengerjakanCard({ banks, defaultBankId }: { banks: BankPili
           ) : !data ? (
             <p className="py-8 text-center text-sm text-muted-foreground">Belum ada data.</p>
           ) : (
-            <div className="flex flex-col gap-3">
-              <div className="grid grid-cols-3 gap-2 text-sm">
+            <div className="flex min-w-0 flex-col gap-3">
+              <div className="grid min-w-0 grid-cols-3 gap-2 text-sm">
                 <Ringkas label="Peserta" nilai={data.total} />
                 <Ringkas label="Sudah" nilai={data.sudah} />
                 <Ringkas label="Belum" nilai={data.belum} />
               </div>
 
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-muted-foreground">
+              <div className="flex min-w-0 items-center justify-between gap-2">
+                <p className="min-w-0 truncate text-xs text-muted-foreground">
                   {data.kelas.length} kelas · {data.belum} siswa belum mengerjakan
                 </p>
                 <Button
@@ -97,15 +97,15 @@ export function BelumMengerjakanCard({ banks, defaultBankId }: { banks: BankPili
                 </Button>
               </div>
 
-              <div className="max-h-[55vh] overflow-auto rounded-lg border">
+              <div className="min-w-0 max-h-[55vh] overflow-auto rounded-lg border">
                 {data.kelas.length === 0 ? (
                   <p className="p-6 text-center text-sm text-muted-foreground">Tidak ada peserta pada bank soal ini.</p>
                 ) : (
                   data.kelas.map((k) => (
                     <section key={`${k.kelas}|${k.sesi}`} className="border-b last:border-b-0">
                       <header className="sticky top-0 flex items-center justify-between gap-2 bg-muted/70 px-3 py-2 backdrop-blur">
-                        <span className="text-sm font-medium">Kelas {k.kelas} · Sesi {k.sesi}</span>
-                        <span className="text-xs text-muted-foreground tabular-nums">
+                        <span className="min-w-0 truncate text-sm font-medium">Kelas {k.kelas} · Sesi {k.sesi}</span>
+                        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                           {k.belum.length} dari {k.peserta} belum
                         </span>
                       </header>
@@ -114,7 +114,7 @@ export function BelumMengerjakanCard({ banks, defaultBankId }: { banks: BankPili
                       ) : (
                         <ul className="divide-y">
                           {k.belum.map((s, i) => (
-                            <li key={s.id} className="flex items-center gap-2 px-3 py-1.5 text-sm">
+                            <li key={s.id} className="flex min-w-0 items-center gap-2 px-3 py-1.5 text-sm">
                               <span className="w-6 shrink-0 text-right text-xs text-muted-foreground tabular-nums">{i + 1}</span>
                               <span className="min-w-0 flex-1 truncate">{s.nama}</span>
                               <span className="shrink-0 font-mono text-xs text-muted-foreground">{s.nis || "-"}</span>
