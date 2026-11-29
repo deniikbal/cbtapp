@@ -175,7 +175,7 @@ export function ExamScheduleTableCard({ rows, banks, classrooms, teachers = [] }
           <div className="flex flex-col gap-2 sm:flex-row md:shrink-0">
             {selectedGroups.length > 0 && (
               <AlertDialog>
-                <AlertDialogTrigger render={<Button variant="destructive" className="gap-2" disabled={deletePending} />}>
+                <AlertDialogTrigger render={<Button variant="destructive" className="h-11 gap-2 sm:h-7" disabled={deletePending} />}>
                   {deletePending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Trash2 className="size-4" aria-hidden="true" />}
                   Hapus terpilih ({selectedScheduleIds.length})
                 </AlertDialogTrigger>
@@ -198,11 +198,11 @@ export function ExamScheduleTableCard({ rows, banks, classrooms, teachers = [] }
           <div className="relative md:col-span-4">
             <Label htmlFor="search-schedule" className="sr-only">Cari jadwal</Label>
             <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input id="search-schedule" value={search} onChange={(event) => handleSearchChange(event.target.value)} placeholder="Cari kode, judul, atau kelas..." className="pl-8" />
+            <Input id="search-schedule" value={search} onChange={(event) => handleSearchChange(event.target.value)} placeholder="Cari kode, judul, atau kelas..." className="h-11 pl-8 sm:h-7" />
           </div>
           <div className="md:col-span-2">
             <Select value={classroomFilter} onValueChange={handleClassroomFilterChange}>
-              <SelectTrigger className="w-full"><SelectValue placeholder="Semua kelas">{classroomFilter !== "ALL" ? sortedClassrooms.find((c) => c.id === classroomFilter)?.name : undefined}</SelectValue></SelectTrigger>
+              <SelectTrigger className="h-11 w-full sm:h-7"><SelectValue placeholder="Semua kelas">{classroomFilter !== "ALL" ? sortedClassrooms.find((c) => c.id === classroomFilter)?.name : undefined}</SelectValue></SelectTrigger>
               <SelectContent align="start">
                 <SelectItem value="ALL">Semua kelas</SelectItem>
                 {sortedClassrooms.map((classroom) => <SelectItem key={classroom.id} value={classroom.id}>{classroom.name}</SelectItem>)}
@@ -211,12 +211,12 @@ export function ExamScheduleTableCard({ rows, banks, classrooms, teachers = [] }
           </div>
           <div className="md:col-span-2">
             <Select value={statusFilter} onValueChange={handleStatusFilterChange}>
-              <SelectTrigger className="w-full"><SelectValue placeholder="Status">{statusFilter === "ACTIVE" ? "Aktif" : statusFilter === "INACTIVE" ? "Tidak aktif" : "Semua"}</SelectValue></SelectTrigger>
+              <SelectTrigger className="h-11 w-full sm:h-7"><SelectValue placeholder="Status">{statusFilter === "ACTIVE" ? "Aktif" : statusFilter === "INACTIVE" ? "Tidak aktif" : "Semua"}</SelectValue></SelectTrigger>
               <SelectContent align="start"><SelectItem value="ALL">Semua</SelectItem><SelectItem value="ACTIVE">Aktif</SelectItem><SelectItem value="INACTIVE">Tidak aktif</SelectItem></SelectContent>
             </Select>
           </div>
-          <div className="md:col-span-2"><Button variant={todayOnly ? "default" : "outline"} className="w-full gap-2" onClick={handleTodayFilterClick}><CalendarDays className="size-4" aria-hidden="true" />Hari ini</Button></div>
-          <div className="md:col-span-2"><Button variant="outline" className="w-full gap-2" onClick={resetFilters} disabled={!hasActiveFilter}><RotateCcw className="size-4" aria-hidden="true" />Reset</Button></div>
+          <div className="md:col-span-2"><Button variant={todayOnly ? "default" : "outline"} className="h-11 w-full gap-2 sm:h-7" onClick={handleTodayFilterClick}><CalendarDays className="size-4" aria-hidden="true" />Hari ini</Button></div>
+          <div className="md:col-span-2"><Button variant="outline" className="h-11 w-full gap-2 sm:h-7" onClick={resetFilters} disabled={!hasActiveFilter}><RotateCcw className="size-4" aria-hidden="true" />Reset</Button></div>
         </div>
         {deleteError && <p className="mt-3 text-sm text-destructive" role="alert">{deleteError}</p>}
       </CardHeader>
@@ -250,7 +250,7 @@ export function ExamScheduleTableCard({ rows, banks, classrooms, teachers = [] }
                   </div>
                   <ExamScheduleStatusSwitch ids={group.rows.map((row) => row.id)} active={group.activeCount === group.rows.length} />
                 </div>
-                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 text-sm min-[360px]:grid-cols-2">
                   <div>
                     <dt className="text-xs text-muted-foreground">Tanggal</dt>
                     <dd>{formatDate(group.examDate)}{group.status === "berlangsung" && <Badge className="ml-1 border-token-respons bg-transparent px-1.5 text-[10px] font-normal text-amber-700">Live</Badge>}</dd>
@@ -282,7 +282,7 @@ export function ExamScheduleTableCard({ rows, banks, classrooms, teachers = [] }
         <div className="mt-4 flex flex-col items-center justify-between gap-3 md:flex-row">
           <div className="flex flex-col items-center gap-3 sm:flex-row">
             <p className="text-sm text-muted-foreground">Menampilkan <span className="font-medium text-foreground">{from}</span>–<span className="font-medium text-foreground">{to}</span> dari <span className="font-medium text-foreground">{total}</span> entri</p>
-            <div className="flex items-center gap-2"><span className="text-xs text-muted-foreground">Per halaman</span><Select value={String(pageSize)} onValueChange={handlePageSizeChange}><SelectTrigger className="h-8 w-[80px]"><span>{pageSize}</span></SelectTrigger><SelectContent align="end">{PAGE_SIZE_OPTIONS.map((opt) => <SelectItem key={opt} value={String(opt)}>{opt}</SelectItem>)}</SelectContent></Select></div>
+            <div className="flex items-center gap-2"><span className="text-xs text-muted-foreground">Per halaman</span><Select value={String(pageSize)} onValueChange={handlePageSizeChange}><SelectTrigger className="h-11 w-[80px] sm:h-8"><span>{pageSize}</span></SelectTrigger><SelectContent align="end">{PAGE_SIZE_OPTIONS.map((opt) => <SelectItem key={opt} value={String(opt)}>{opt}</SelectItem>)}</SelectContent></Select></div>
           </div>
           {totalPages > 1 && (
             <Pagination className="mx-0 w-auto"><PaginationContent><PaginationItem><PaginationPrevious href="#" text="Sebelumnya" className={activePage === 1 ? "pointer-events-none opacity-50" : undefined} onClick={(event) => { event.preventDefault(); setCurrentPage((page) => Math.max(1, page - 1)) }} /></PaginationItem>{pageRange.map((page, index) => page === "..." ? <PaginationItem key={`ellipsis-${index}`}><PaginationEllipsis /></PaginationItem> : <PaginationItem key={page}><PaginationLink href="#" isActive={page === activePage} onClick={(event) => { event.preventDefault(); setCurrentPage(page) }}>{page}</PaginationLink></PaginationItem>)}<PaginationItem><PaginationNext href="#" text="Berikutnya" className={activePage === totalPages ? "pointer-events-none opacity-50" : undefined} onClick={(event) => { event.preventDefault(); setCurrentPage((page) => Math.min(totalPages, page + 1)) }} /></PaginationItem></PaginationContent></Pagination>

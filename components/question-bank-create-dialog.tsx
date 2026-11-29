@@ -60,7 +60,7 @@ export function QuestionBankCreateDialog({
         }
       }}
     >
-      <DialogTrigger render={<Button className="gap-2" disabled={subjects.length === 0} />}>
+      <DialogTrigger render={<Button className="h-11 gap-2 sm:h-7" disabled={subjects.length === 0} />}>
         <Plus className="size-4" aria-hidden="true" />
         Tambah Bank Soal
       </DialogTrigger>

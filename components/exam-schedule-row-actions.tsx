@@ -149,7 +149,7 @@ export function ExamScheduleRowActions({
         }}
       >
         <DialogTrigger render={<Button variant="ghost" size="icon-sm" className="size-11 rounded-sm sm:size-6" />}><Edit className="size-4" aria-hidden="true" /><span className="sr-only">Edit jadwal</span></DialogTrigger>
-        <DialogContent className="sm:max-h-[86dvh] sm:max-w-2xl sm:gap-2 sm:overflow-y-auto">
+        <DialogContent className="max-h-[86dvh] overflow-y-auto overscroll-contain sm:max-w-2xl sm:gap-2">
           <DialogHeader><DialogTitle>Edit Jadwal</DialogTitle><DialogDescription>Ubah satu jadwal ini untuk beberapa kelas sekaligus.</DialogDescription></DialogHeader>
           <form action={handleUpdate} className="space-y-4 sm:space-y-2.5">
             <div className="space-y-2">

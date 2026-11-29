@@ -102,7 +102,7 @@ export function ExamScheduleCreateDialog({ banks, classrooms }: { banks: Schedul
         }
       }}
     >
-      <DialogTrigger render={<Button className="gap-2" disabled={disabled} />}>
+      <DialogTrigger render={<Button className="h-11 gap-2 sm:h-7" disabled={disabled} />}>
         <Plus className="size-4" aria-hidden="true" />Tambah Jadwal
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
