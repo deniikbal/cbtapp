@@ -15,6 +15,8 @@ const initialState: StudentLoginState = {}
 export function StudentLoginForm() {
   const [state, formAction, pending] = useActionState(loginStudent, initialState)
   const [showPassword, setShowPassword] = useState(false)
+  const [nis, setNis] = useState("")
+  const [password, setPassword] = useState("")
 
   return (
     <Card className="muncul-masuk w-full max-w-md">
@@ -33,6 +35,8 @@ export function StudentLoginForm() {
             <Input
               id="nis"
               name="nis"
+              value={nis}
+              onChange={(event) => setNis(event.target.value)}
               placeholder="Masukkan NISN"
               className="h-11 text-[14px] placeholder:text-muted-foreground sm:h-7 sm:text-xs/relaxed"
               required
@@ -47,6 +51,8 @@ export function StudentLoginForm() {
                 id="password"
                 name="password"
                 type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
                 placeholder="******"
                 className="h-11 pr-10 text-[14px] placeholder:text-muted-foreground sm:h-7 sm:text-xs/relaxed"
                 required
