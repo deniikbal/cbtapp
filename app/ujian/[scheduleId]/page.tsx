@@ -2,8 +2,6 @@ import { and, eq } from "drizzle-orm"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
-import { BukaFormLuar } from "@/components/buka-form-luar"
-import { UjianHeartbeat } from "@/components/ujian-heartbeat"
 import { db } from "@/lib/db"
 import { examResults, examSchedules, questionBanks, students } from "@/lib/db/schema"
 
@@ -83,33 +81,7 @@ export default async function UjianPage({ params }: { params: Promise<{ schedule
     )
   }
 
-  return (
-    <div className="m3-siswa flex h-svh flex-col">
-      <UjianHeartbeat scheduleId={scheduleId} />
-      <header className="m3-bar">
-        <div className="m3-bar-inner">
-          <div className="m3-bar-text">
-            <p className="m3-bar-title truncate">{s!.title}</p>
-            <p className="m3-bar-sub truncate">Sesi {s!.session} · form dibuka sebagai halaman penuh</p>
-          </div>
-          <a
-            href={s!.googleFormUrl}
-            target="_blank"
-            rel="noopener noreferrer external"
-            className="m3-btn m3-btn--garis"
-            style={{ minHeight: 40, paddingInline: 16 }}
-          >
-            Buka manual
-          </a>
-        </div>
-      </header>
-      <div className="flex min-h-0 flex-1 items-center justify-center p-6">
-        <div className="w-full max-w-md space-y-3 text-center">
-          <p className="m3-judul">Form ujian dibuka sebagai halaman penuh</p>
-          <p className="m3-sub">Gambar soal tampil ketika form dibuka sebagai halaman penuh di ExamBro, bukan di dalam iframe ASAS.</p>
-          <BukaFormLuar url={s!.googleFormUrl} judul={s!.title} />
-        </div>
-      </div>
-    </div>
-  )
+  // Buka Google Form sebagai dokumen utama di WebView ExamBro.
+  // Tidak ada tombol dan tidak ada iframe, jadi gambar soal tampil seperti link langsung.
+  redirect(s!.googleFormUrl)
 }
