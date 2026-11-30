@@ -98,8 +98,10 @@ export async function startExam(scheduleId: string) {
   }
 
   revalidatePath("/siswa/dashboard")
-  // Arahkan langsung ke Google Form sebagai halaman penuh di ExamBro.
-  redirect(schedule.googleFormUrl)
+  // Google Form disajikan lewat origin ASAS agar ExamBro tidak memblokir
+  // navigasi lintas domain. Subresource Google tetap dimuat normal.
+  const u = new URL(schedule.googleFormUrl)
+  redirect(`/form${u.pathname.replace(/^\/forms/, "")}${u.search}`)
 }
 
 export async function submitExam(scheduleId: string) {
