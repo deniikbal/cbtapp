@@ -41,7 +41,6 @@ async function findScheduleForStudent(scheduleId: string, studentId: string) {
       scheduleSession: examSchedules.session,
       studentSession: students.session,
       questionBankId: examSchedules.questionBankId,
-      googleFormUrl: questionBanks.googleFormUrl,
     })
     .from(examSchedules)
     .innerJoin(questionBanks, eq(examSchedules.questionBankId, questionBanks.id))
