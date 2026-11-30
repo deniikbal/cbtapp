@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
+import { BukaFormLuar } from "@/components/buka-form-luar"
 import { UjianHeartbeat } from "@/components/ujian-heartbeat"
 import { db } from "@/lib/db"
 import { examResults, examSchedules, questionBanks, students } from "@/lib/db/schema"
@@ -89,25 +90,26 @@ export default async function UjianPage({ params }: { params: Promise<{ schedule
         <div className="m3-bar-inner">
           <div className="m3-bar-text">
             <p className="m3-bar-title truncate">{s!.title}</p>
-            <p className="m3-bar-sub truncate">Sesi {s!.session} · form dibuka di dalam aplikasi</p>
+            <p className="m3-bar-sub truncate">Sesi {s!.session} · form dibuka di browser luar</p>
           </div>
           <a
             href={s!.googleFormUrl}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer external"
             className="m3-btn m3-btn--garis"
             style={{ minHeight: 40, paddingInline: 16 }}
           >
-            Buka tab baru
+            Buka manual
           </a>
         </div>
       </header>
-      <iframe
-        src={s!.googleFormUrl}
-        title={s!.title}
-        className="min-h-0 w-full flex-1 border-0"
-        allow="camera; microphone"
-      />
+      <div className="flex min-h-0 flex-1 items-center justify-center p-6">
+        <div className="w-full max-w-md space-y-3 text-center">
+          <p className="m3-judul">Form ujian dibuka di browser luar</p>
+          <p className="m3-sub">Gambar soal akan tampil benar ketika form dibuka sebagai halaman tersendiri, bukan di dalam ASAS.</p>
+          <BukaFormLuar url={s!.googleFormUrl} judul={s!.title} />
+        </div>
+      </div>
     </div>
   )
 }
