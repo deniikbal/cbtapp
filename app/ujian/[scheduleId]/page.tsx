@@ -90,7 +90,7 @@ export default async function UjianPage({ params }: { params: Promise<{ schedule
         <div className="m3-bar-inner">
           <div className="m3-bar-text">
             <p className="m3-bar-title truncate">{s!.title}</p>
-            <p className="m3-bar-sub truncate">Sesi {s!.session} · form dibuka di browser luar</p>
+            <p className="m3-bar-sub truncate">Sesi {s!.session} · form dibuka sebagai halaman penuh</p>
           </div>
           <a
             href={s!.googleFormUrl}
@@ -105,8 +105,8 @@ export default async function UjianPage({ params }: { params: Promise<{ schedule
       </header>
       <div className="flex min-h-0 flex-1 items-center justify-center p-6">
         <div className="w-full max-w-md space-y-3 text-center">
-          <p className="m3-judul">Form ujian dibuka di browser luar</p>
-          <p className="m3-sub">Gambar soal akan tampil benar ketika form dibuka sebagai halaman tersendiri, bukan di dalam ASAS.</p>
+          <p className="m3-judul">Form ujian dibuka sebagai halaman penuh</p>
+          <p className="m3-sub">Gambar soal tampil ketika form dibuka sebagai halaman penuh di ExamBro, bukan di dalam iframe ASAS.</p>
           <BukaFormLuar url={s!.googleFormUrl} judul={s!.title} />
         </div>
       </div>
