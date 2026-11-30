@@ -41,6 +41,7 @@ async function findScheduleForStudent(scheduleId: string, studentId: string) {
       scheduleSession: examSchedules.session,
       studentSession: students.session,
       questionBankId: examSchedules.questionBankId,
+      googleFormUrl: questionBanks.googleFormUrl,
     })
     .from(examSchedules)
     .innerJoin(questionBanks, eq(examSchedules.questionBankId, questionBanks.id))
@@ -64,6 +65,10 @@ export async function startExam(scheduleId: string) {
 
   if (getExamStatus(schedule.examDate, schedule.startTime, schedule.durationMinutes) !== "ACTIVE") {
     throw new Error("Ujian hanya bisa dibuka sesuai tanggal dan jam yang diatur admin.")
+  }
+
+  if (!schedule.googleFormUrl) {
+    throw new Error("Form ujian belum tersedia. Hubungi guru.")
   }
 
   // Satu siswa satu hasil: begitu hasilnya ada, pintu ujian ditutup walau tombol
@@ -94,7 +99,8 @@ export async function startExam(scheduleId: string) {
   }
 
   revalidatePath("/siswa/dashboard")
-  redirect(`/ujian/${scheduleId}`)
+  // Arahkan langsung ke Google Form sebagai halaman penuh di ExamBro.
+  redirect(schedule.googleFormUrl)
 }
 
 export async function submitExam(scheduleId: string) {
