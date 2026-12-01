@@ -6,12 +6,13 @@ import { ActivityIcon, RefreshCwIcon, UsersIcon } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 
-type Jadwal = { scheduleId: string; judul: string; mulai: string; selesai: string; sisaDetik: number; berjalan: boolean; totalSoal: number }
+type Jadwal = { scheduleId: string; judul: string; sesi: number; mulai: string; selesai: string; sisaDetik: number; berjalan: boolean; totalSoal: number }
 type Siswa = {
   id: string
   nama: string
   nis: string
   kelas: string
+  sesi: number
   totalSoal: number
   terjawab: number
   status: "BELUM" | "MENGERJAKAN" | "SELESAI"
@@ -50,6 +51,7 @@ function sisa(iso: string) {
 
 export function PengawasMonitor({ ruangan }: { ruangan: { id: string; name: string }[] }) {
   const [roomId, setRoomId] = useState<string>("")
+  const [sesi, setSesi] = useState<string>("semua")
   const [data, setData] = useState<Monitor | null>(null)
   const [memuat, setMemuat] = useState(false)
   const [galat, setGalat] = useState<string | null>(null)
@@ -92,9 +94,19 @@ export function PengawasMonitor({ ruangan }: { ruangan: { id: string; name: stri
     if (!id) return
     window.localStorage.setItem(KUNCI_RUANGAN, id)
     setRoomId(id)
+    setSesi("semua")
   }
 
-  const jadwalAktif = data?.jadwal.find((j) => j.berjalan) ?? data?.jadwal[0] ?? null
+  const jadwalTampil = (data?.jadwal ?? []).filter((j) => sesi === "semua" || String(j.sesi) === sesi)
+  const siswaTampil = (data?.siswa ?? []).filter((s) => sesi === "semua" || String(s.sesi) === sesi)
+  const ringkasTampil = {
+    total: siswaTampil.length,
+    masuk: siswaTampil.filter((s) => s.status !== "BELUM").length,
+    mengerjakan: siswaTampil.filter((s) => s.status === "MENGERJAKAN").length,
+    selesai: siswaTampil.filter((s) => s.status === "SELESAI").length,
+  }
+  const sesiTersedia = [...new Set((data?.siswa ?? []).map((s) => s.sesi))].sort((a, b) => a - b)
+  const jadwalAktif = jadwalTampil.find((j) => j.berjalan) ?? jadwalTampil[0] ?? null
 
   return (
     <main className="m3-main">
@@ -123,6 +135,22 @@ export function PengawasMonitor({ ruangan }: { ruangan: { id: string; name: stri
                 {ruangan.map((r) => (
                   <SelectItem key={r.id} value={r.id}>
                     {r.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex w-full flex-col gap-1">
+            <span className="m3-info-label">Sesi</span>
+            <Select value={sesi} onValueChange={(nilai) => setSesi(nilai ?? "semua")}>
+              <SelectTrigger className="h-12 w-full rounded-full border-[color:var(--m3-outline)] bg-[color:var(--m3-surface-container-low)] px-4">
+                <SelectValue>{sesi === "semua" ? "Semua sesi" : `Sesi ${sesi}`}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="semua">Semua sesi</SelectItem>
+                {sesiTersedia.map((n) => (
+                  <SelectItem key={n} value={String(n)}>
+                    Sesi {n}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -157,9 +185,9 @@ export function PengawasMonitor({ ruangan }: { ruangan: { id: string; name: stri
               </p>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <Ringkas label="Peserta" nilai={`${data.ringkas.total}`} variant="utama" />
-              <Ringkas label="Masuk" nilai={`${data.ringkas.masuk}/${data.ringkas.total}`} variant="aksen" />
-              <Ringkas label="Mengerjakan" nilai={`${data.ringkas.mengerjakan}`} variant="tonal" />
+              <Ringkas label="Peserta" nilai={`${ringkasTampil.total}`} variant="utama" />
+              <Ringkas label="Masuk" nilai={`${ringkasTampil.masuk}/${ringkasTampil.total}`} variant="aksen" />
+              <Ringkas label="Mengerjakan" nilai={`${ringkasTampil.mengerjakan}`} variant="tonal" />
               <Ringkas label="Sisa waktu" nilai={jadwalAktif ? sisa(jadwalAktif.selesai) : "-"} />
             </div>
           </div>
@@ -169,11 +197,11 @@ export function PengawasMonitor({ ruangan }: { ruangan: { id: string; name: stri
               <p className="m3-seksi">Peserta</p>
               <span className="m3-chip">tiap 3 detik</span>
             </div>
-            {data.siswa.length === 0 ? (
+            {siswaTampil.length === 0 ? (
               <p className="m3-sub">Tidak ada peserta aktif di ruangan ini.</p>
             ) : (
               <div className="flex flex-col">
-                {data.siswa.map((s) => (
+                {siswaTampil.map((s) => (
                   <div key={s.id} className="m3-baris">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">

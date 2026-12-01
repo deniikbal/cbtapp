@@ -142,6 +142,7 @@ export async function GET(request: NextRequest) {
     return {
       scheduleId: j.id,
       judul: j.title,
+      sesi: j.session,
       mulai: start.toISOString(),
       selesai: end.toISOString(),
       sisaDetik: Math.max(0, Math.round((end.getTime() - sekarang) / 1000)),
@@ -175,6 +176,7 @@ export async function GET(request: NextRequest) {
       nama: s.name,
       nis: s.nis,
       kelas: s.className,
+      sesi: s.session,
       totalSoal: total,
       terjawab: Math.max(sudah, form?.terjawab ?? 0, hasil?.terjawab ?? 0),
       status,
