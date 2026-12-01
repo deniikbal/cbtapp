@@ -9,6 +9,32 @@ import { responsPerNis, type RingkasRespons } from "@/lib/respons-form-cache"
 
 export const dynamic = "force-dynamic"
 
+type JadwalDasar = {
+  id: string
+  classroomId: string
+  session: number
+  startTime: string
+  durationMinutes: number
+  examDate: string
+  title: string
+  formId: string
+  formItems: unknown
+}
+
+type JadwalWaktu = JadwalDasar & { start: Date; end: Date; berjalan: boolean }
+
+/** Pilih jadwal utama per kelas+sesi: yang berjalan, lalu terdekat, lalu terakhir selesai. */
+function lebihDipilih(jadwal: JadwalWaktu, lama: JadwalWaktu, sekarang: number) {
+  if (jadwal.berjalan !== lama.berjalan) return jadwal.berjalan
+  if (jadwal.berjalan && lama.berjalan) return jadwal.start.getTime() > lama.start.getTime()
+
+  const jadwalAkan = jadwal.start.getTime() > sekarang
+  const lamaAkan = lama.start.getTime() > sekarang
+  if (jadwalAkan !== lamaAkan) return jadwalAkan
+  if (jadwalAkan && lamaAkan) return jadwal.start.getTime() < lama.start.getTime()
+  return jadwal.end.getTime() > lama.end.getTime()
+}
+
 export async function GET(request: NextRequest) {
   const aktor = await aktorPengawas()
   if (!aktor) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
@@ -57,7 +83,25 @@ export async function GET(request: NextRequest) {
 
   const jadwalIds = jadwal.map((j) => j.id)
   const jumlahSoal = new Map(jadwal.map((j) => [j.id, daftarSoalDariItems((j.formItems as unknown[]) ?? []).length]))
-  const jadwalPerKelasSesi = new Map(jadwal.map((j) => [`${j.classroomId}|${j.session}`, j]))
+  const sekarang = Date.now()
+  const jadwalWaktu: JadwalWaktu[] = jadwal.map((j) => {
+    const { start, end } = jendelaJadwal(j.examDate, j.startTime, j.durationMinutes)
+    return {
+      ...j,
+      start,
+      end,
+      berjalan: sekarang >= start.getTime() && sekarang <= end.getTime(),
+    }
+  })
+
+  // Satu kelas+sesi bisa punya beberapa jadwal di hari yang sama.
+  // Pilih yang sedang berjalan supaya progres pengawas tidak tertukar dengan sesi sebelumnya.
+  const jadwalPerKelasSesi = new Map<string, JadwalWaktu>()
+  for (const jadwalItem of jadwalWaktu) {
+    const kunci = `${jadwalItem.classroomId}|${jadwalItem.session}`
+    const lama = jadwalPerKelasSesi.get(kunci)
+    if (!lama || lebihDipilih(jadwalItem, lama, sekarang)) jadwalPerKelasSesi.set(kunci, jadwalItem)
+  }
 
   const attempt =
     jadwalIds.length === 0
@@ -136,20 +180,27 @@ export async function GET(request: NextRequest) {
           .orderBy(desc(examEvents.createdAt))
           .limit(30)
 
-  const sekarang = Date.now()
-  const aktif = jadwal.map((j) => {
-    const { start, end } = jendelaJadwal(j.examDate, j.startTime, j.durationMinutes)
-    return {
+  const aktif = jadwalWaktu
+    .slice()
+    .sort((a, b) => {
+      if (a.berjalan !== b.berjalan) return a.berjalan ? -1 : 1
+      if (a.berjalan && b.berjalan) return a.start.getTime() - b.start.getTime()
+      const aAkan = a.start.getTime() > sekarang
+      const bAkan = b.start.getTime() > sekarang
+      if (aAkan !== bAkan) return aAkan ? -1 : 1
+      if (aAkan && bAkan) return a.start.getTime() - b.start.getTime()
+      return b.end.getTime() - a.end.getTime()
+    })
+    .map((j) => ({
       scheduleId: j.id,
       judul: j.title,
       sesi: j.session,
-      mulai: start.toISOString(),
-      selesai: end.toISOString(),
-      sisaDetik: Math.max(0, Math.round((end.getTime() - sekarang) / 1000)),
-      berjalan: sekarang >= start.getTime() && sekarang <= end.getTime(),
+      mulai: j.start.toISOString(),
+      selesai: j.end.toISOString(),
+      sisaDetik: Math.max(0, Math.round((j.end.getTime() - sekarang) / 1000)),
+      berjalan: j.berjalan,
       totalSoal: jumlahSoal.get(j.id) ?? 0,
-    }
-  })
+    }))
 
   const formKejadian: { id: number; jenis: string; pesan: string; waktu: string; studentId: string }[] = []
 
