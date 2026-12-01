@@ -8,6 +8,7 @@ import { redirect } from "next/navigation"
 
 import { db } from "@/lib/db"
 import { teachers } from "@/lib/db/schema"
+import { ambilAkses } from "@/lib/akses-pdf"
 
 export type GuruLoginState = {
   error?: string
@@ -38,6 +39,17 @@ export async function loginGuru(_state: GuruLoginState, formData: FormData): Pro
     path: "/",
     maxAge: 60 * 60 * 24 * 14,
   })
+
+  // Penanda popup Excel untuk Donatur; sekali per login dan dibersihkan dashboard.
+  const akses = await ambilAkses(guru.id)
+  if (akses?.donatur) {
+    cookieStore.set("donatur_excel_info", "1", {
+      httpOnly: false,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 10,
+    })
+  }
 
   redirect("/guru/dashboard")
 }

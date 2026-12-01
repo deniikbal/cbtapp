@@ -331,14 +331,14 @@ function PanelUnduh({
       <div className="mt-1 flex flex-wrap items-center gap-1.5">
         <a
           href={`/api/analisis-butir/pdf?bankId=${encodeURIComponent(bankId)}`}
-          className={buttonVariants({ variant: "outline", size: "sm", className: "h-11 w-fit gap-1 px-3 text-xs sm:h-7 sm:px-2 sm:text-[11px]" })}
+          className={buttonVariants({ variant: "outline", size: "sm", className: "h-11 w-fit gap-1 border-transparent bg-[#dc2626] px-3 text-xs text-white hover:bg-[#b91c1c] sm:h-7 sm:px-2 sm:text-[11px]" })}
         >
           <FileDown className="size-3.5" aria-hidden="true" /> Unduh PDF
         </a>
         {akses.donatur ? (
           <a
             href={`/api/analisis-butir/excel?bankId=${encodeURIComponent(bankId)}`}
-            className={buttonVariants({ variant: "outline", size: "sm", className: "h-11 w-fit gap-1 px-3 text-xs sm:h-7 sm:px-2 sm:text-[11px]" })}
+            className={buttonVariants({ variant: "outline", size: "sm", className: "h-11 w-fit gap-1 border-transparent bg-[#16a34a] px-3 text-xs text-white hover:bg-[#15803d] sm:h-7 sm:px-2 sm:text-[11px]" })}
           >
             <FileSpreadsheet className="size-3.5" aria-hidden="true" /> Unduh Excel
           </a>

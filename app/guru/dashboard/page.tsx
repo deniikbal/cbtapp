@@ -6,6 +6,7 @@ import { BookOpen, CalendarDays, ChevronDown, ClipboardList, ExternalLink, FileQ
 import { getAksesPdfGuru, getIdentitasLaporan } from "@/app/guru/dashboard/actions"
 import { logoutGuru } from "@/app/guru/login/actions"
 import { AksiIkon } from "@/components/aksi-ikon"
+import { DonaturExcelInfo } from "@/components/donatur-excel-info"
 import { GuruAnalisisButton } from "@/components/guru-analisis-button"
 import { GuruIdentitasForm } from "@/components/guru-identitas-form"
 import { KelasTooltip } from "@/components/kelas-tooltip"
@@ -155,9 +156,11 @@ export default async function GuruDashboardPage() {
   })
 
   const totalRespons = ringkas.reduce((n, b) => n + b.respons, 0)
+  const tampilkanInfoExcel = aksesPdf.donatur && cookieStore.get("donatur_excel_info")?.value === "1"
 
   return (
     <main className="min-h-svh bg-muted/30">
+      <DonaturExcelInfo tampilkan={tampilkanInfoExcel} />
       <header className="bg-brand text-brand-foreground">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 md:px-6 lg:px-8">
           <div className="leading-tight">
