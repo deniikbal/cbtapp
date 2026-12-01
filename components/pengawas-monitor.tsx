@@ -24,6 +24,7 @@ type Kejadian = { id: number; jenis: string; pesan: string; waktu: string }
 type Monitor = {
   ruangan: { id: string; name: string }
   jadwal: Jadwal[]
+  jadwalId?: string | null
   ringkas: { total: number; masuk: number; mengerjakan: number; selesai: number }
   siswa: Siswa[]
   kejadian: Kejadian[]
@@ -52,6 +53,7 @@ function sisa(iso: string) {
 export function PengawasMonitor({ ruangan }: { ruangan: { id: string; name: string }[] }) {
   const [roomId, setRoomId] = useState<string>("")
   const [sesi, setSesi] = useState<string>("semua")
+  const [jadwalId, setJadwalId] = useState<string>("otomatis")
   const [data, setData] = useState<Monitor | null>(null)
   const [memuat, setMemuat] = useState(false)
   const [galat, setGalat] = useState<string | null>(null)
@@ -62,11 +64,13 @@ export function PengawasMonitor({ ruangan }: { ruangan: { id: string; name: stri
     if (simpan && ruangan.some((r) => r.id === simpan)) setRoomId(simpan)
   }, [ruangan])
 
-  const muat = useCallback(async (id: string) => {
+  const muat = useCallback(async (id: string, jadwal = "otomatis") => {
     if (!id) return
     setMemuat(true)
     try {
-      const res = await fetch(`/api/pengawas/monitor?roomId=${encodeURIComponent(id)}`, { cache: "no-store" })
+      const params = new URLSearchParams({ roomId: id })
+      if (jadwal !== "otomatis") params.set("jadwalId", jadwal)
+      const res = await fetch(`/api/pengawas/monitor?${params.toString()}`, { cache: "no-store" })
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Gagal memuat monitor")
       setData(await res.json())
       setGalat(null)
@@ -83,18 +87,30 @@ export function PengawasMonitor({ ruangan }: { ruangan: { id: string; name: stri
       setData(null)
       return
     }
-    void muat(roomId)
-    timerRef.current = setInterval(() => void muat(roomId), 3000)
+    void muat(roomId, jadwalId)
+    timerRef.current = setInterval(() => void muat(roomId, jadwalId), 3000)
     return () => {
       if (timerRef.current) clearInterval(timerRef.current)
     }
-  }, [roomId, muat])
+  }, [roomId, jadwalId, muat])
 
   const pilihRuangan = (id: string | null) => {
     if (!id) return
     window.localStorage.setItem(KUNCI_RUANGAN, id)
     setRoomId(id)
     setSesi("semua")
+    setJadwalId("otomatis")
+  }
+
+  const pilihJadwal = (nilai: string | null) => {
+    const id = nilai ?? "otomatis"
+    setJadwalId(id)
+    if (id === "otomatis") {
+      setSesi("semua")
+      return
+    }
+    const jadwal = (data?.jadwal ?? []).find((j) => j.scheduleId === id)
+    if (jadwal) setSesi(String(jadwal.sesi))
   }
 
   const jadwalTampil = (data?.jadwal ?? []).filter((j) => sesi === "semua" || String(j.sesi) === sesi)
@@ -106,7 +122,8 @@ export function PengawasMonitor({ ruangan }: { ruangan: { id: string; name: stri
     selesai: siswaTampil.filter((s) => s.status === "SELESAI").length,
   }
   const sesiTersedia = [...new Set((data?.siswa ?? []).map((s) => s.sesi))].sort((a, b) => a - b)
-  const jadwalAktif = jadwalTampil.find((j) => j.berjalan) ?? jadwalTampil[0] ?? null
+  const jadwalTerpilih = jadwalId === "otomatis" ? null : (data?.jadwal ?? []).find((j) => j.scheduleId === jadwalId) ?? null
+  const jadwalAktif = jadwalTerpilih ?? jadwalTampil.find((j) => j.berjalan) ?? jadwalTampil[0] ?? null
 
   return (
     <main className="m3-main">
@@ -156,7 +173,30 @@ export function PengawasMonitor({ ruangan }: { ruangan: { id: string; name: stri
               </SelectContent>
             </Select>
           </div>
-          <button type="button" className="m3-btn m3-btn--tonal" disabled={!roomId || memuat} onClick={() => void muat(roomId)}>
+          <div className="flex w-full flex-col gap-1">
+            <span className="m3-info-label">Jadwal hari ini</span>
+            <Select value={jadwalId} onValueChange={pilihJadwal}>
+              <SelectTrigger className="h-12 w-full rounded-full border-[color:var(--m3-outline)] bg-[color:var(--m3-surface-container-low)] px-4">
+                <SelectValue>
+                  {jadwalId === "otomatis"
+                    ? "Sedang berjalan"
+                    : jadwalTerpilih
+                      ? `${jadwalTerpilih.judul} · ${jamMenit(jadwalTerpilih.mulai)}`
+                      : "Pilih jadwal"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="otomatis">Sedang berjalan</SelectItem>
+                {(data?.jadwal ?? []).map((j) => (
+                  <SelectItem key={j.scheduleId} value={j.scheduleId}>
+                    {j.judul} · Sesi {j.sesi} · {jamMenit(j.mulai)}
+                    {j.berjalan ? " · berjalan" : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <button type="button" className="m3-btn m3-btn--tonal" disabled={!roomId || memuat} onClick={() => void muat(roomId, jadwalId)}>
             <RefreshCwIcon className={cn("size-4", memuat && "animate-spin")} aria-hidden="true" />
             Muat ulang
           </button>

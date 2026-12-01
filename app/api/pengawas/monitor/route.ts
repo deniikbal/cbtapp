@@ -41,6 +41,7 @@ export async function GET(request: NextRequest) {
 
   const roomId = new URL(request.url).searchParams.get("roomId")
   if (!roomId) return NextResponse.json({ error: "roomId wajib diisi" }, { status: 400 })
+  const jadwalIdFilter = new URL(request.url).searchParams.get("jadwalId")
 
   const room = await db.select({ id: examRooms.id, name: examRooms.name }).from(examRooms).where(eq(examRooms.id, roomId)).limit(1)
   if (!room[0]) return NextResponse.json({ error: "Ruangan tidak ditemukan" }, { status: 404 })
@@ -102,6 +103,12 @@ export async function GET(request: NextRequest) {
     const lama = jadwalPerKelasSesi.get(kunci)
     if (!lama || lebihDipilih(jadwalItem, lama, sekarang)) jadwalPerKelasSesi.set(kunci, jadwalItem)
   }
+
+  // Kalau pengawas memilih jadwal tertentu, pakai jadwal itu untuk semua kelas+sesi yang cocok.
+  const jadwalTerpilih = jadwalIdFilter ? jadwalWaktu.find((j) => j.id === jadwalIdFilter) ?? null : null
+  const jadwalSiswaPerKelasSesi = jadwalTerpilih
+    ? new Map([[`${jadwalTerpilih.classroomId}|${jadwalTerpilih.session}`, jadwalTerpilih]])
+    : jadwalPerKelasSesi
 
   const attempt =
     jadwalIds.length === 0
@@ -204,8 +211,8 @@ export async function GET(request: NextRequest) {
 
   const formKejadian: { id: number; jenis: string; pesan: string; waktu: string; studentId: string }[] = []
 
-  const daftarSiswa = peserta.map((s) => {
-    const jadwalSiswa = jadwalPerKelasSesi.get(`${s.classroomId}|${s.session}`)
+  const daftarSiswaMentah = peserta.map((s) => {
+    const jadwalSiswa = jadwalSiswaPerKelasSesi.get(`${s.classroomId}|${s.session}`)
     const a = jadwalSiswa ? attemptPerSiswa.get(`${jadwalSiswa.id}|${s.id}`) : undefined
     const total = jadwalSiswa ? jumlahSoal.get(jadwalSiswa.id) ?? 0 : 0
     const sudah = a ? petaTerjawab.get(a.id) ?? 0 : 0
@@ -237,10 +244,16 @@ export async function GET(request: NextRequest) {
     }
   })
 
+  // Saat jadwal tertentu dipilih, siswa yang tidak terjadwal pada jadwal itu tidak relevan.
+  const daftarSiswa = jadwalTerpilih
+    ? daftarSiswaMentah.filter((s) => s.jadwalId === jadwalTerpilih.id)
+    : daftarSiswaMentah
+
   return NextResponse.json({
     ruangan: room[0],
     hariIni,
     jadwal: aktif,
+    jadwalId: jadwalTerpilih?.id ?? null,
     ringkas: {
       total: daftarSiswa.length,
       masuk: daftarSiswa.filter((s) => s.status !== "BELUM").length,
