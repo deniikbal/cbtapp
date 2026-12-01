@@ -9,6 +9,7 @@ import { soalDariItems, type Soal } from "@/lib/google-forms"
 export type SiswaBaris = {
   no: number
   nama: string
+  nis: string
   kelas: string
   rincian: string
   benar: number
@@ -112,6 +113,7 @@ export async function ambilAnalisisButir(
     .select({
       scheduleId: examResults.scheduleId,
       nama: examResults.nama,
+      nis: examResults.nis,
       answers: examResults.answers,
       correct: examResults.correct,
       wrong: examResults.wrong,
@@ -143,6 +145,7 @@ export async function ambilAnalisisButir(
       return {
         no: i + 1,
         nama: b.nama || "-",
+        nis: b.nis || "-",
         kelas: kelasPerJadwal.get(b.scheduleId) ?? "-",
         rincian: dinilai
           .map((s) =>

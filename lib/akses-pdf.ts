@@ -16,13 +16,14 @@ export type StatusAkses = "belum" | "menunggu" | "aktif" | "ditolak"
 /** Status akses unduh PDF disimpan di baris guru (kolom aksesPdf*), tanpa tabel terpisah. */
 export async function ambilAkses(
   teacherId: string
-): Promise<{ status: StatusAkses; diaktifkanPada: Date | null; kode: number; dasar: number } | null> {
+): Promise<{ status: StatusAkses; diaktifkanPada: Date | null; kode: number; dasar: number; catatan: string; donatur: boolean } | null> {
   const [baris] = await db
     .select({
       status: teachers.aksesPdf,
       diaktifkanPada: teachers.aksesPdfPada,
       kode: teachers.aksesPdfKode,
       dasar: teachers.aksesPdfDasar,
+      catatan: teachers.aksesPdfCatatan,
     })
     .from(teachers)
     .where(eq(teachers.id, teacherId))
@@ -33,6 +34,9 @@ export async function ambilAkses(
     diaktifkanPada: baris.diaktifkanPada,
     kode: baris.kode ?? 0,
     dasar: baris.dasar ?? 0,
+    catatan: baris.catatan ?? "",
+    // Donatur = sudah membayar dukungan (bukan akses gratis).
+    donatur: (baris.dasar ?? 0) > 0 && baris.catatan === "Dukungan diterima",
   }
 }
 

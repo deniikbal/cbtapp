@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState, useTransition } from "react"
-import { CheckCircle2, FileDown, Gift, HeartHandshake, Loader2, MessageCircle } from "lucide-react"
+import { CheckCircle2, FileDown, FileSpreadsheet, Gift, HeartHandshake, Loader2, MessageCircle } from "lucide-react"
 import { toast } from "sonner"
 
 import { aksesGratisPdf, dukungSukarelaPdf, konfirmasiSudahBayar, mintaDukunganPdf } from "@/app/guru/dashboard/actions"
@@ -42,7 +42,7 @@ export function AnalisisButirDialog({
   data: AnalisisBank | null
   bankId?: string
   /** Status akses unduh PDF; undefined = admin (bebas unduh). */
-  akses?: { status: string; nominal: number; waAdmin: string; qris: string; punyaQris: boolean }
+  akses?: { status: string; nominal: number; waAdmin: string; qris: string; punyaQris: boolean; donatur?: boolean }
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -281,7 +281,7 @@ function PanelUnduh({
   akses,
 }: {
   bankId: string
-  akses: { status: string; nominal: number; waAdmin: string; qris: string; punyaQris: boolean }
+  akses: { status: string; nominal: number; waAdmin: string; qris: string; punyaQris: boolean; donatur?: boolean }
 }) {
   const [status, setStatus] = useState(akses.status)
   const [nominal, setNominal] = useState(akses.nominal)
@@ -335,6 +335,14 @@ function PanelUnduh({
         >
           <FileDown className="size-3.5" aria-hidden="true" /> Unduh PDF
         </a>
+        {akses.donatur ? (
+          <a
+            href={`/api/analisis-butir/excel?bankId=${encodeURIComponent(bankId)}`}
+            className={buttonVariants({ variant: "outline", size: "sm", className: "h-11 w-fit gap-1 px-3 text-xs sm:h-7 sm:px-2 sm:text-[11px]" })}
+          >
+            <FileSpreadsheet className="size-3.5" aria-hidden="true" /> Unduh Excel
+          </a>
+        ) : null}
         <Button
           variant="outline"
           size="sm"

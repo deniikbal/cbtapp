@@ -104,6 +104,7 @@ export type AksesPdfGuru = {
   punyaQris: boolean
   nominal: number
   qris: string
+  donatur: boolean
 }
 
 function urlQris(nominal: number): string {
@@ -125,6 +126,7 @@ export async function getAksesPdfGuru(): Promise<AksesPdfGuru> {
     punyaQris: Boolean(process.env.QRIS_STATIS) || existsSync(path.join(process.cwd(), "public", QRIS_SRC.replace(/^\//, ""))),
     nominal,
     qris: nominal > 0 ? urlQris(nominal) : "",
+    donatur: baris?.donatur ?? false,
   }
 }
 
