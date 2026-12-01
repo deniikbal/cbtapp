@@ -77,11 +77,27 @@ export async function simpanDukungan(teacherId: string, dasar: number): Promise<
   return dasar + kode
 }
 
-/** Akses gratis: aktifkan langsung tanpa pembayaran, tandai dasar 0. */
+/** Akses gratis: aktifkan langsung tanpa pembayaran, tapi jangan menimpa dukungan yang sudah dicatat. */
 export async function aktifkanGratis(teacherId: string): Promise<boolean> {
-  const [baris] = await db.select({ id: teachers.id }).from(teachers).where(eq(teachers.id, teacherId)).limit(1)
+  const [baris] = await db
+    .select({ id: teachers.id, status: teachers.aksesPdf, dasar: teachers.aksesPdfDasar })
+    .from(teachers)
+    .where(eq(teachers.id, teacherId))
+    .limit(1)
   if (!baris) return false
   const pada = new Date()
+
+  // Guru dengan nominal dukungan (>0) tidak boleh di-reset ke gratis,
+  // supaya pembayaran yang sudah/sedang diverifikasi tidak hilang.
+  if (baris.dasar > 0) {
+    if (baris.status === "aktif") return true
+    await db
+      .update(teachers)
+      .set({ aksesPdf: "aktif", aksesPdfPada: pada, updatedAt: pada })
+      .where(eq(teachers.id, teacherId))
+    return true
+  }
+
   await db
     .update(teachers)
     .set({ aksesPdf: "aktif", aksesPdfPada: pada, aksesPdfDasar: 0, aksesPdfCatatan: "Akses gratis", updatedAt: pada })

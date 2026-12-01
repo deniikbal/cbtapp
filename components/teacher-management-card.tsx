@@ -58,7 +58,8 @@ export type TeacherItem = {
   active: boolean
   hasPassword: boolean
   bankCount: number
-}
+  donatur: boolean
+  }
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const
 
@@ -162,6 +163,7 @@ export function TeacherManagementCard({ teachers }: { teachers: TeacherItem[] })
                 <TableHead>JK</TableHead>
                 <TableHead>Tempat / Tgl Lahir</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>Dukungan</TableHead>
                 <TableHead>Password</TableHead>
                 <TableHead className="w-24 text-center">Bank Soal</TableHead>
                 <TableHead className="w-16 text-right">Aksi</TableHead>
@@ -170,7 +172,7 @@ export function TeacherManagementCard({ teachers }: { teachers: TeacherItem[] })
             <TableBody>
               {rows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={10} className="h-40 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={11} className="h-40 text-center text-sm text-muted-foreground">
                     Tidak ada data guru yang cocok.
                   </TableCell>
                 </TableRow>
@@ -192,6 +194,11 @@ export function TeacherManagementCard({ teachers }: { teachers: TeacherItem[] })
                     <TableCell>
                       <Badge variant={teacher.active ? "secondary" : "outline"}>
                         {teacher.active ? "Aktif" : "Tidak aktif"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={teacher.donatur ? "secondary" : "outline"}>
+                        {teacher.donatur ? "Donatur" : "Akses Gratis"}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -245,9 +252,14 @@ export function TeacherManagementCard({ teachers }: { teachers: TeacherItem[] })
               <div key={teacher.id} className="rounded-lg border bg-card p-4">
                 <div className="flex items-start justify-between gap-2">
                   <p className="min-w-0 truncate font-medium">{teacher.name}</p>
-                  <Badge variant={teacher.active ? "secondary" : "outline"} className="shrink-0">
-                    {teacher.active ? "Aktif" : "Tidak aktif"}
-                  </Badge>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <Badge variant={teacher.active ? "secondary" : "outline"}>
+                      {teacher.active ? "Aktif" : "Tidak aktif"}
+                    </Badge>
+                    <Badge variant={teacher.donatur ? "secondary" : "outline"}>
+                      {teacher.donatur ? "Donatur" : "Akses Gratis"}
+                    </Badge>
+                  </div>
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                   <div>

@@ -61,6 +61,7 @@ export type TeacherRow = {
   active: boolean
   hasPassword: boolean
   bankCount: number
+  donatur: boolean
 }
 
 export default async function GuruPage() {
@@ -82,6 +83,8 @@ export default async function GuruPage() {
         birthDate: teachers.birthDate,
         active: teachers.active,
         passwordHash: teachers.passwordHash,
+        aksesPdfDasar: teachers.aksesPdfDasar,
+        aksesPdfCatatan: teachers.aksesPdfCatatan,
       })
       .from(teachers)
       .orderBy(asc(teachers.name))
@@ -93,10 +96,11 @@ export default async function GuruPage() {
       .groupBy(questionBanks.teacherId)
     const bankMap = new Map(bankCounts.map((row) => [row.teacherId, Number(row.total)]))
 
-    teacherRows = rows.map(({ passwordHash, ...row }) => ({
+    teacherRows = rows.map(({ passwordHash, aksesPdfDasar, aksesPdfCatatan, ...row }) => ({
       ...row,
       hasPassword: passwordHash.length > 0,
       bankCount: bankMap.get(row.id) ?? 0,
+      donatur: aksesPdfDasar > 0 && aksesPdfCatatan === "Dukungan diterima",
     }))
   } catch (error) {
     databaseError = error instanceof Error ? error.message : "Gagal mengambil data guru."
